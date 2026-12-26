@@ -1,0 +1,3 @@
+'use client';
+import { useEffect, useId, useState } from 'react';
+export default function M({code,label}:{code:string;label:string}){const id='m'+useId().replace(/\W/g,'');const [svg,setSvg]=useState('');useEffect(()=>{let on=true;import('mermaid').then(async({default:m})=>{m.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',themeVariables:{primaryColor:'#fff',primaryBorderColor:'#14231F',lineColor:'#0B5D4E',primaryTextColor:'#14231F',fontFamily:'Verdana, sans-serif'}});const r=await m.render(id,code);if(on)setSvg(r.svg)}).catch(()=>{});return()=>{on=false}},[code,id]);return <figure className="scroll" style={{padding:16,background:'#fff'}} aria-label={label}>{svg?<div dangerouslySetInnerHTML={{__html:svg}}/>:<pre className="mono">{code}</pre>}</figure>}

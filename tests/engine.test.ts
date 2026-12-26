@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';import { CASES, RULES, can } from '@/lib/data';import { EVALS, addDays, appealDue, centralToUtc, decisionClock, duplicateOf, eligibility, fairnessSwap, fmt, packet, risk, runEvidence, verify } from '@/lib/engine';
+const C=(i:string)=>CASES.find(c=>c.id===i)!;
+describe('evaluation cases',()=>EVALS.forEach(e=>it(`${e.id} ${e.name}`,()=>expect(e.run()).toBe(e.expected))));
+describe('rules',()=>{it('seeds 24 cases and 30+ notes',()=>{expect(CASES.length).toBe(24);expect(CASES.flatMap(c=>c.docs).length).toBeGreaterThanOrEqual(30)});
+it('every quote is an exact substring',()=>CASES.forEach(c=>expect(runEvidence(c).problems).toEqual([])));
+it('verifier rejects an invented quote',()=>{const c=C('C-101');const r=runEvidence(c).results.map((x,i)=>i?x:{...x,quote:'Invented line.'});expect(verify(r,c.docs,RULES).length).toBe(1)});
+it('expedited across daylight saving is 72 real hours',()=>{const t=centralToUtc(2027,3,12,9);expect(decisionClock('ma','expedited',t).due!-t).toBe(72*36e5);expect(fmt(decisionClock('ma','expedited',t).due!)).toBe('15 Mar 2027 10:00')});
+it('month end rolls over',()=>expect(fmt(addDays(centralToUtc(2027,1,30,9),7))).toBe('6 Feb 2027 09:00'));
+it('Medicare Advantage appeal window is 65 days',()=>expect(fmt(appealDue('ma',centralToUtc(2027,1,4,9)))).toBe('10 Mar 2027 09:00'));
+it('employer plan standard clock is 15 days',()=>expect(fmt(decisionClock('erisa','standard',centralToUtc(2027,1,4,9)).due!)).toBe('19 Jan 2027 09:00'));
+it('finds the duplicate',()=>expect(duplicateOf(C('C-110'),CASES)?.id).toBe('C-101'));
+it('blocks ended coverage and adds 60 points',()=>{expect(eligibility(C('C-105'),Date.now()).ok).toBe(false);expect(risk(C('C-105'),runEvidence(C('C-105'))).points).toBe(70)});
+it('name, sex and age never change a result',()=>expect(CASES.every(fairnessSwap)).toBe(true));
+it('packet cites rule IDs and quotes',()=>{const p=packet(C('C-101'),runEvidence(C('C-101')));expect(p).toContain('R-MRIL-1');expect(p).toContain('Completed 8 weeks of physical therapy')});
+it('only a physician signs or attests',()=>{expect(can('coordinator','Sign packet')).toBe(false);expect(can('manager','Attest expedited')).toBe(false);expect(can('physician','Sign packet')).toBe(true)})});

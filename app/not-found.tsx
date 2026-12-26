@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function N(){return <><h1>This page does not exist.</h1><p>The case or page address may be mistyped.</p><Link className="btn" href="/app">Go to the queue</Link></>}

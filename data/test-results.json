@@ -1,0 +1,1 @@
+{"command":"npx vitest run","ranAt":"26 Dec 2026 17:47 (Asia/Dhaka)","passed":28,"total":28,"note":"These test the engine: evidence, clocks, daylight saving, risk, quotes, injection, duplicates, roles and the fairness swap."}
